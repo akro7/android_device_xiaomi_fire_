@@ -104,6 +104,23 @@ TW_SCREEN_BLANK_ON_BOOT := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_USE_TOOLBOX := true
 TW_INCLUDE_REPACKTOOLS := true
+TW_HAS_DYNAMIC_PARTITIONS := true
+
+# Fastbootd
+TW_INCLUDE_FASTBOOTD := true
+TW_HAS_FASTBOOTD := true
+
+# Logs
+TWRP_INCLUDE_LOGCAT := true
+TARGET_USES_LOGD := true
+
+# ADB & MTP
+TW_EXCLUDE_DEFAULT_USB_INIT := true
+TW_USE_NEW_MINADBD := true
+TW_HAS_MTP := true
+
+# Maintainer Name
+TW_DEVICE_VERSION := akro7
 
 # Do not add AVB footers with an unknown signing key. The bootloader is
 # confirmed unlocked; inspect the output image and AVB behavior before any test.
