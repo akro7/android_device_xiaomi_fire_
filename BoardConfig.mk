@@ -1,35 +1,35 @@
 #
-# Copyright (C) 2026 The Android Open Source Project
-# Copyright (C) 2026 SebaUbuntu's TWRP device tree generator
+# Device configuration for Redmi 12 4G (fire)
+# Base tree: HyperOS 2.0.208.0.VMXMIXM
 #
 # SPDX-License-Identifier: Apache-2.0
 #
 
 DEVICE_PATH := device/xiaomi/fire
-
-# For building with minimal manifest
 ALLOW_MISSING_DEPENDENCIES := true
 
-# A/B
+# A/B device; recovery is carried by a dedicated vendor_boot v4 fragment.
 AB_OTA_UPDATER := true
 AB_OTA_PARTITIONS += \
-    vbmeta_vendor \
-    vendor \
-    vbmeta_system \
-    system_dlkm \
     boot \
-    product \
+    vendor_boot \
+    vbmeta_vendor \
+    vbmeta_system \
+    system \
     system_ext \
+    product \
+    vendor \
+    system_dlkm \
     vendor_dlkm \
-    odm_dlkm \
-    system
-BOARD_USES_RECOVERY_AS_BOOT := true
+    odm_dlkm
+
+TARGET_NO_RECOVERY := true
 
 # Architecture
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-a
 TARGET_CPU_ABI := arm64-v8a
-TARGET_CPU_ABI2 := 
+TARGET_CPU_ABI2 :=
 TARGET_CPU_VARIANT := generic
 TARGET_CPU_VARIANT_RUNTIME := cortex-a53
 
@@ -43,72 +43,68 @@ TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a53
 # APEX
 OVERRIDE_TARGET_FLATTEN_APEX := true
 
-# Bootloader
+# Bootloader / platform
 TARGET_BOOTLOADER_BOARD_NAME := fire
 TARGET_NO_BOOTLOADER := true
+TARGET_BOARD_PLATFORM := mt6768
 
 # Display
 TARGET_SCREEN_DENSITY := 440
 TARGET_USES_VULKAN := true
+TARGET_RECOVERY_PIXEL_FORMAT := BGRA_8888
 
-# Kernel
-BOARD_BOOTIMG_HEADER_VERSION := 4
+# Stock boot_b uses a v3 boot header and is 128 MiB.
+# The recovery build target is vendorbootimage, not bootimage.
+BOARD_BOOTIMAGE_PARTITION_SIZE := 134217728
+
+# Stock vendor_boot_b is v4, 4096-byte pages, and 64 MiB.
+BOARD_BOOT_HEADER_VERSION := 4
+BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_KERNEL_BASE := 0x40078000
 BOARD_KERNEL_CMDLINE := bootopt=64S3,32N2,64N2
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_RAMDISK_OFFSET := 0x07c08000
 BOARD_KERNEL_TAGS_OFFSET := 0x0bc08000
-BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOTIMG_HEADER_VERSION)
 BOARD_MKBOOTIMG_ARGS += --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
-BOARD_KERNEL_IMAGE_NAME := Image
+
+# The stock recovery ramdisk resides in vendor_boot's "recovery" fragment.
+# Do not combine these with BOARD_USES_RECOVERY_AS_BOOT.
+BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
+BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
+
+# Use the DTB extracted from the supplied stock vendor_boot image.
+# AOSP concatenates *.dtb from this directory to create dtb.img.
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
-TARGET_KERNEL_CONFIG := fire_defconfig
-TARGET_KERNEL_SOURCE := kernel/xiaomi/fire
+BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt/dtb
 
-# Kernel - prebuilt
+# Stock ramdisk fragments use legacy LZ4 compression.
+BOARD_RAMDISK_USE_LZ4 := true
+
+# Prebuilt kernel extracted from the supplied stock boot_b image.
 TARGET_FORCE_PREBUILT_KERNEL := true
-ifeq ($(TARGET_FORCE_PREBUILT_KERNEL),true)
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
-TARGET_PREBUILT_DTB := $(DEVICE_PATH)/prebuilt/dtb.img
-BOARD_MKBOOTIMG_ARGS += --dtb $(TARGET_PREBUILT_DTB)
-BOARD_INCLUDE_DTB_IN_BOOTIMG := 
-endif
+BOARD_KERNEL_IMAGE_NAME := Image
 
-# Partitions
-BOARD_FLASH_BLOCK_SIZE := 262144 # (BOARD_KERNEL_PAGESIZE * 64)
-BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
-BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67108864
+# Partition/filesystem settings
+BOARD_FLASH_BLOCK_SIZE := 262144
 BOARD_HAS_LARGE_FILESYSTEM := true
 BOARD_SYSTEMIMAGE_PARTITION_TYPE := ext4
-BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 TARGET_COPY_OUT_VENDOR := vendor
-
-# Platform
-TARGET_BOARD_PLATFORM := mt6768
-
-# Recovery
-TARGET_RECOVERY_PIXEL_FORMAT := BGRA_8888
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 
-# Security patch level
-VENDOR_SECURITY_PATCH := 2021-08-01
-
-# Verified Boot
-BOARD_AVB_ENABLE := true
-BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
-
-# Hack: prevent anti rollback
-PLATFORM_SECURITY_PATCH := 2099-12-31
-VENDOR_SECURITY_PATCH := 2099-12-31
-PLATFORM_VERSION := 16.1.0
-
-# TWRP Configuration
+# Recovery-specific inputs
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery.fstab
 TW_THEME := portrait_hdpi
 TW_EXTRA_LANGUAGES := true
 TW_SCREEN_BLANK_ON_BOOT := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_USE_TOOLBOX := true
 TW_INCLUDE_REPACKTOOLS := true
+
+# Do not add AVB footers with an unknown signing key. The bootloader is
+# confirmed unlocked; inspect the output image and AVB behavior before any test.
+BOARD_AVB_ENABLE := false

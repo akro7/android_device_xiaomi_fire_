@@ -52,9 +52,8 @@ auto                            vfat        /devices/platform/mt_usb*           
 /bootloader2                    emmc        /dev/block/by-name/lk2               flags=display=bootloader2
 /misc                           emmc        /dev/block/by-name/misc              flags=display=misc
 /para                           emmc        /dev/block/by-name/para              flags=display=para
-/vendor_boot                    emmc        /dev/block/by-name/vendor_boot       flags=display=vendor_boot
-/init_boot                      emmc        /dev/block/by-name/init_boot         flags=display=init_boot
-/boot                           emmc        /dev/block/by-name/boot              flags=display=boot;slotselect
+/vendor_boot                    emmc        /dev/block/by-name/vendor_boot       flags=display=vendor_boot;slotselect;backup=1;flashimg=1
+/boot                           emmc        /dev/block/by-name/boot              flags=display=boot;slotselect;backup=1;flashimg=1
 /vbmeta_vendor                  emmc        /dev/block/by-name/vbmeta_vendor     flags=display=vbmeta_vendor;slotselect
 /vbmeta_system                  emmc        /dev/block/by-name/vbmeta_system     flags=display=vbmeta_system;slotselect
 /logo                           emmc        /dev/block/by-name/logo              flags=display=logo

@@ -1,14 +1,10 @@
 #
-# Copyright (C) 2026 The Android Open Source Project
-# Copyright (C) 2026 SebaUbuntu's TWRP device tree generator
+# Product makefiles for Redmi 12 4G (fire)
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/omni_fire.mk
+    $(LOCAL_DIR)/twrp_fire.mk
 
 COMMON_LUNCH_CHOICES := \
-    omni_fire-user \
-    omni_fire-userdebug \
-    omni_fire-eng
+    twrp_fire-eng

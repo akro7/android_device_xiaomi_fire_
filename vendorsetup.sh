@@ -1,10 +1,8 @@
-#
-# Copyright (C) 2026 The Android Open Source Project
-# Copyright (C) 2026 SebaUbuntu's TWRP device tree generator
-#
-# SPDX-License-Identifier: Apache-2.0
-#
-
-add_lunch_combo omni_fire-user
-add_lunch_combo omni_fire-userdebug
-add_lunch_combo omni_fire-eng
+# OrangeFox build configuration for Redmi 12 4G (fire)
+export FOX_VERSION="R12.1"
+export ALLOW_MISSING_DEPENDENCIES=true
+export FOX_AB_DEVICE=1
+export FOX_VIRTUAL_AB_DEVICE=1
+export BUILD_USERNAME="android"
+export BUILD_HOSTNAME="orangefox"
+add_lunch_combo twrp_fire-eng
